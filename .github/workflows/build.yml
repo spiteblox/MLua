@@ -1,0 +1,39 @@
+name: Build MLua
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - mlua.zip
+      - .github/workflows/build.yml
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Extract MLua source
+        id: source
+        run: |
+          mkdir source
+          unzip -q mlua.zip -d source
+          source_dir="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          echo "path=$source_dir" >> "$GITHUB_OUTPUT"
+
+      - name: Build and package MLua
+        working-directory: ${{ steps.source.outputs.path }}
+        run: |
+          cargo build --release --features "lua54,vendored"
+          cargo package --no-verify
+
+      - name: Upload MLua package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlua-package
+          path: ${{ steps.source.outputs.path }}/target/package/*.crate
+          if-no-files-found: error
