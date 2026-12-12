@@ -29,7 +29,7 @@ jobs:
         working-directory: ${{ steps.source.outputs.path }}
         run: |
           cargo build --release --features "lua54,vendored"
-          cargo package --no-verify
+          cargo package --no-verify --allow-dirty
 
       - name: Upload MLua package
         uses: actions/upload-artifact@v4
