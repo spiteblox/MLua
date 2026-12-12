@@ -25,15 +25,15 @@ jobs:
           source_dir="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
           echo "path=$source_dir" >> "$GITHUB_OUTPUT"
 
-      - name: Build and package MLua
+      - name: Build and package mlua-sys
         working-directory: ${{ steps.source.outputs.path }}
         run: |
-          cargo build --release --features "lua54,vendored"
-          cargo package --no-verify --allow-dirty
+          cargo build --release --manifest-path mlua-sys/Cargo.toml --features "lua54,vendored"
+          cargo package --manifest-path mlua-sys/Cargo.toml --no-verify --allow-dirty
 
-      - name: Upload MLua package
+      - name: Upload mlua-sys package
         uses: actions/upload-artifact@v4
         with:
-          name: mlua-package
+          name: mlua-sys-package
           path: ${{ steps.source.outputs.path }}/target/package/*.crate
           if-no-files-found: error
